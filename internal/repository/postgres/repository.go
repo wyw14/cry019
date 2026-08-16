@@ -144,13 +144,26 @@ func (r *Repository) ListMemberships(ctx context.Context, caseFileID string) ([]
 }
 
 func (r *Repository) TransferOwnership(ctx context.Context, caseFileID, fromID, toID string) error {
-	if err := r.db.WithContext(ctx).Model(&CaseFileModel{}).Where("id = ? AND owner_id = ?", caseFileID, fromID).Update("owner_id", toID).Error; err != nil {
-		return err
-	}
-	if err := r.db.WithContext(ctx).Model(&MembershipModel{}).Where("caseFile_id = ? AND user_id = ?", caseFileID, fromID).Update("role", string(domain.RoleAdmin)).Error; err != nil {
-		return err
-	}
-	return r.db.WithContext(ctx).Model(&MembershipModel{}).Where("caseFile_id = ? AND user_id = ?", caseFileID, toID).Update("role", string(domain.RoleOwner)).Error
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var ws CaseFileModel
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&ws, "id = ?", caseFileID).Error; err != nil {
+			return mapError(err)
+		}
+		if ws.OwnerID != fromID {
+			return domain.ErrInvalidTransition
+		}
+		if err := tx.Model(&MembershipModel{}).Where("caseFile_id = ? AND user_id = ?", caseFileID, fromID).Update("role", string(domain.RoleAdmin)).Error; err != nil {
+			return err
+		}
+		result := tx.Model(&MembershipModel{}).Where("caseFile_id = ? AND user_id = ? AND status = ?", caseFileID, toID, string(domain.MembershipActive)).Update("role", string(domain.RoleOwner))
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected != 1 {
+			return domain.ErrInvalidTransition
+		}
+		return tx.Model(&CaseFileModel{}).Where("id = ?", caseFileID).Update("owner_id", toID).Error
+	})
 }
 
 func invitationFromModel(m InvitationModel) domain.Invitation {
