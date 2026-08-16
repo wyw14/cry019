@@ -89,7 +89,21 @@ func (s *CaseFileService) TransferOwnership(ctx context.Context, actorID, caseFi
 	if err := domain.ValidateTransfer(owner, target); err != nil {
 		return err
 	}
-	if err := s.repo.TransferOwnership(ctx, caseFileID, actorID, targetID); err != nil {
+	caseFile, err := s.repo.CaseFileByID(ctx, caseFileID)
+	if err != nil {
+		return err
+	}
+	caseFile.OwnerID = targetID
+	caseFile.UpdatedAt = s.clock.Now()
+	if err := s.repo.UpdateCaseFile(ctx, caseFile); err != nil {
+		return err
+	}
+	owner.Role = domain.RoleAdmin
+	if err := s.repo.UpsertMembership(ctx, owner); err != nil {
+		return err
+	}
+	target.Role = domain.RoleOwner
+	if err := s.repo.UpsertMembership(ctx, target); err != nil {
 		return err
 	}
 	now := s.clock.Now()
