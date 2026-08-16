@@ -169,7 +169,7 @@ func (h *Handler) CreateLead(c *gin.Context) {
 		writeError(c, err)
 		return
 	}
-	lead, err := h.Leads.Create(c.Request.Context(), appmw.ActorID(c), c.GetHeader("Idempotency-Key"), application.CreateLeadInput{CaseFileID: c.Param("caseFileID"), Title: in.Title, Body: in.Body, Type: in.Type, Visibility: in.Visibility, Priority: in.Priority, Tags: in.Tags, AssigneeID: in.AssigneeID}, appmw.Meta(c))
+	lead, err := h.Leads.Create(c.Request.Context(), appmw.ActorID(c), c.GetHeader("X-Request-ID"), application.CreateLeadInput{CaseFileID: c.Param("caseFileID"), Title: in.Title, Body: in.Body, Type: in.Type, Visibility: in.Visibility, Priority: in.Priority, Tags: in.Tags, AssigneeID: in.AssigneeID}, appmw.Meta(c))
 	if err != nil {
 		writeError(c, err)
 		return
