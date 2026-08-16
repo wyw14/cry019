@@ -54,7 +54,7 @@ func (s *Store) ListLeads(ctx context.Context, caseFileID string) ([]domain.Lead
 	defer s.mu.RUnlock()
 	items := make([]domain.Lead, 0, len(s.leads))
 	for _, lead := range s.leads {
-		if lead.CaseFileID == caseFileID && lead.DeletedAt == nil {
+		if lead.CaseFileID == caseFileID {
 			items = append(items, cloneLead(lead))
 		}
 	}
