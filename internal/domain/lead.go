@@ -81,7 +81,7 @@ func CanViewLead(actor User, lead Lead, member *Membership) bool {
 	case VisibilityCaseFile:
 		return member != nil && member.Status == MembershipActive
 	case VisibilityPrivate:
-		return member != nil && member.Status == MembershipActive
+		return false
 	default:
 		return false
 	}
