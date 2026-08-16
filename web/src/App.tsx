@@ -1,0 +1,2 @@
+import {Card,Tag,Typography} from 'antd';
+export function App(){return <main style={{maxWidth:960,margin:'40px auto',fontFamily:'sans-serif'}}><Typography.Title>案件线索与证据关联管理平台</Typography.Title><Tag color="blue">Go 1.24 API</Tag><Card style={{marginTop:20}}><Typography.Paragraph>案件、线索和人员档案、证据版本与保管链、受限关系图查询、资源权限、检索和审计</Typography.Paragraph><Typography.Text>API: /api/v1 · Health: /healthz · Ready: /readyz</Typography.Text></Card></main>}
